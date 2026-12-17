@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waww's Arsip 📸</title>
+<style>
+  :root{
+    --bg:#f5f5f5;
+    --card:#ffffff;
+    --text:#1a1a1a;
+    --muted:#8a8a8a;
+    --line:#e5e5e5;
+    --accent:#1a1a1a;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+    min-height:100vh;
+    padding:0 0 60px;
+  }
+
+  /* ---------- HEADER 16:9 ---------- */
+  .hero{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    max-height:520px;
+    background:#1a1a1a;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .hero-bg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center;
+    display:block;
+    z-index:0;
+  }
+
+  .hero::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:rgba(20,20,20,.42);
+    z-index:1;
+    pointer-events:none;
+  }
+
+  .hero.checker{
+    background-image:
+      linear-gradient(45deg,#2a2a2a 25%,transparent 25%),
+      linear-gradient(-45deg,#2a2a2a 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#2a2a2a 75%),
+      linear-gradient(-45deg,transparent 75%,#2a2a2a 75%);
+    background-size:36px 36px;
+    background-position:0 0,0 18px,18px -18px,-18px 0;
+    background-color:#1a1a1a;
+  }
+
+  .hero-content{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    padding:20px;
+    animation:fadeUp .7s ease both;
+  }
+
+  .badge{
+    display:inline-block;
+    background:rgba(255,255,255,.92);
+    color:#1a1a1a;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:99px;
+    margin-bottom:14px;
+    backdrop-filter:blur(6px);
+  }
+
+  .hero h1{
+    font-size:clamp(1.9rem,6vw,3.4rem);
+    font-weight:800;
+    letter-spacing:-.03em;
+    line-height:1.05;
+    color:#fff;
+    text-shadow:0 2px 18px rgba(0,0,0,.35);
+  }
+
+  .hero h1 span{
+    display:inline-block;
+    animation:wiggle 2.5s ease-in-out infinite;
+  }
+
+  .hero .subtitle{
+    color:rgba(255,255,255,.82);
+    font-size:.95rem;
+    margin-top:8px;
+    text-shadow:0 1px 8px rgba(0,0,0,.35);
+  }
+
+  /* ---------- GRID ---------- */
+  .grid{
+    max-width:1200px;
+    margin:28px auto 0;
+    padding:0 20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:14px;
+  }
+
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    overflow:hidden;
+    cursor:pointer;
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    animation:fadeUp .5s ease both;
+  }
+
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(0,0,0,.08);
+    border-color:#c9c9c9;
+  }
+
+  .card img{
+    width:100%;
+    aspect-ratio:3/4;
+    object-fit:cover;
+    display:block;
+    background:#ececec;
+    transition:transform .4s ease;
+  }
+
+  .card:hover img{transform:scale(1.05);}
+
+  .card .num{
+    position:absolute;
+    top:8px;
+    left:8px;
+    background:rgba(26,26,26,.75);
+    color:#fff;
+    font-size:.7rem;
+    font-weight:700;
+    padding:4px 9px;
+    border-radius:99px;
+    backdrop-filter:blur(4px);
+  }
+
+  .card .name{
+    padding:9px 11px;
+    font-size:.72rem;
+    font-weight:600;
+    color:var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    border-top:1px solid var(--line);
+  }
+
+  /* ---------- LIGHTBOX ---------- */
+  .lightbox{
+    position:fixed;
+    inset:0;
+    background:rgba(20,20,20,.96);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:20px;
+    animation:fadeIn .2s ease;
+  }
+
+  .lightbox.open{display:flex;}
+
+  .lightbox img{
+    max-width:92vw;
+    max-height:82vh;
+    object-fit:contain;
+    border-radius:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+    animation:zoomIn .25s ease;
+  }
+
+  .lb-info{
+    position:absolute;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    color:#fff;
+    font-size:.82rem;
+    font-weight:600;
+    background:rgba(255,255,255,.1);
+    padding:8px 18px;
+    border-radius:99px;
+    backdrop-filter:blur(6px);
+    white-space:nowrap;
+  }
+
+  .lb-btn{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:46px;
+    height:46px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:1.3rem;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .2s ease, transform .2s ease;
+    backdrop-filter:blur(6px);
+  }
+
+  .lb-btn:hover{background:rgba(255,255,255,.25);transform:translateY(-50%) scale(1.08);}
+  .lb-prev{left:16px;}
+  .lb-next{right:16px;}
+
+  .lb-close{
+    position:absolute;
+    top:18px;
+    right:18px;
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    border:none;
+    background:rgba(255,255,255,.12);
+    color:#fff;
+    font-size:1.1rem;
+    cursor:pointer;
+    transition:background .2s ease;
+  }
+
+  .lb-close:hover{background:rgba(255,255,255,.25);}
+
+  /* ---------- ANIMATIONS ---------- */
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  @keyframes fadeIn{
+    from{opacity:0;}to{opacity:1;}
+  }
+
+  @keyframes zoomIn{
+    from{opacity:0;transform:scale(.94);}
+    to{opacity:1;transform:scale(1);}
+  }
+
+  @keyframes wiggle{
+    0%,100%{transform:rotate(0deg);}
+    25%{transform:rotate(-8deg);}
+    75%{transform:rotate(8deg);}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:600px){
+    .hero{max-height:280px;}
+    .grid{padding:0 14px;margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+    .card .name{font-size:.66rem;padding:7px 9px;}
+    .lb-btn{width:40px;height:40px;font-size:1.1rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER 16:9 -->
+<header class="hero">
+  <img class="hero-bg" src="banner.jpg" alt="Banner Waww's Arsip"
+       onerror="this.style.display='none';this.parentElement.classList.add('checker');">
+
+  <div class="hero-content">
+    <div class="badge">Album Foto</div>
+    <h1>Waww's Arsip <span>📸</span></h1>
+    <p class="subtitle">Koleksi momen lucu &amp; berkesan</p>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" aria-label="Tutup">✕</button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="Sebelumnya">‹</button>
+  <img id="lbImg" src="" alt="">
+  <button class="lb-btn lb-next" id="lbNext" aria-label="Berikutnya">›</button>
+  <div class="lb-info" id="lbInfo"></div>
+</div>
+
+<script>
+  /* ===== DAFTAR FOTO ===== */
+  const files = [
+    "17-ALDI-LG7307 1.jpg",
+    "17-ALDI-LG7308 1.jpg",
+    "17-ALDI-LG7309 1.jpg",
+    "17-ALDI-LG7311 1.jpg",
+    "17-ALDI-LG7312 1.jpg",
+    "17-ALDI-LG7313 1.jpg",
+    "17-ALDI-LG7314 1.jpg",
+    "17-ALDI-LG7315 1.jpg",
+    "17-ALDI-LG7316 1.jpg",
+    "17-ALDI-LG7317 1.jpg",
+    "17-ALDI-LG7318 1.jpg",
+    "17-ALDI-LG7319 1.jpg",
+    "17-ALDI-LG7320 1.jpg",
+    "17-ALDI-LG7321 1.jpg",
+    "17-ALDI-LG7322 1.jpg",
+    "17-ALDI-LG7323 1.jpg",
+    "17-ALDI-LG7324 1.jpg",
+    "17-ALDI-LG7325 1.jpg",
+    "17-ALDI-LG7326 1.jpg",
+    "17-ALDI-LG7327 1.jpg",
+    "17-ALDI-LG7328 1.jpg",
+    "17-ALDI-LG7329 1.jpg",
+    "17-ALDI-LG7330 1.jpg",
+    "17-ALDI-LG7331 1.jpg",
+    "17-ALDI-LG7332 1.jpg",
+    "17-ALDI-LG7333 1.jpg",
+    "17-ALDI-LG7334 1.jpg",
+    "17-ALDI-LG7335 1.jpg",
+    "17-ALDI-LG7336 1.jpg",
+    "17-ALDI-LG7337 1.jpg",
+    "17-ALDI-LG7338 1.jpg",
+    "17-ALDI-LG7339 1.jpg",
+    "17-ALDI-LG7340 1.jpg",
+    "17-ALDI-LG7341 1.jpg",
+    "17-ALDI-LG7342 1.jpg",
+    "17-ALDI-LG7343 1.jpg",
+    "17-ALDI-LG7344 1.jpg",
+    "17-ALDI-LG7345 1.jpg",
+    "17-ALDI-LG7346 1.jpg"
+  ];
+
+  const grid = document.getElementById('grid');
+
+  /* ===== RENDER KARTU ===== */
+  files.forEach((file, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = (i * 0.03) + 's';
+    card.innerHTML = `
+      <span class="num">${String(i + 1).padStart(2, '0')}</span>
+      <img src="${file}" alt="${file}" loading="lazy"
+           onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22><rect fill=%22%23ececec%22 width=%22300%22 height=%22400%22/><text x=%2250%25%22 y=%2250%25%22 fill=%22%238a8a8a%22 font-family=%22sans-serif%22 font-size=%2216%22 text-anchor=%22middle%22>Foto tidak ditemukan</text></svg>'">
+      <div class="name">${file.replace(' 1.jpg', '')}</div>
+    `;
+    card.addEventListener('click', () => openLightbox(i));
+    grid.appendChild(card);
+  });
+
+  /* ===== LIGHTBOX ===== */
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbInfo = document.getElementById('lbInfo');
+  let current = 0;
+
+  function openLightbox(index){
+    current = index;
+    updateLightbox();
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function updateLightbox(){
+    lbImg.src = files[current];
+    lbImg.alt = files[current];
+    lbInfo.textContent = `${current + 1} / ${files.length} — ${files[current].replace(' 1.jpg', '')}`;
+  }
+
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function nextPhoto(){
+    current = (current + 1) % files.length;
+    updateLightbox();
+  }
+
+  function prevPhoto(){
+    current = (current - 1 + files.length) % files.length;
+    updateLightbox();
+  }
+
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbNext').addEventListener('click', nextPhoto);
+  document.getElementById('lbPrev').addEventListener('click', prevPhoto);
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowRight') nextPhoto();
+    if (e.key === 'ArrowLeft') prevPhoto();
+  });
+</script>
+</body>
+</html>
